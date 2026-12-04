@@ -1,13 +1,23 @@
+import { useEffect } from 'react'
 import { useParams, useNavigate, Navigate } from 'react-router-dom'
 import '../Player/Player.css'
 import useFreeMovies from '../../hooks/useFreeMovies'
-import { FREE_IDS, archiveEmbed } from '../../data/freeMovies'
+import { useAuth } from '../../context/AuthContext'
+import { addRecent } from '../../data/recent'
+import { FREE_IDS, archiveEmbed, archiveThumb } from '../../data/freeMovies'
 import { ChevronLeft } from '../../components/Icons/Icons'
 
 const FreePlayer = () => {
   const { id } = useParams()
   const navigate = useNavigate()
   const { movies, loading } = useFreeMovies()
+
+  const { user } = useAuth()
+  const title = movies.find((m) => m.id === id)?.title
+
+  useEffect(() => {
+    if (title && FREE_IDS.includes(id)) addRecent(user?.email, { to: `/free/${encodeURIComponent(id)}`, title, image: archiveThumb(id) })
+  }, [id, title, user?.email])
 
   if (!FREE_IDS.includes(id)) return <Navigate to='/free' replace />
 

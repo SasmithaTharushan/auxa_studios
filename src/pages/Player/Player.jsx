@@ -1,6 +1,10 @@
+import { useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import './Player.css'
 import useTmdb from '../../hooks/useTmdb'
+import { useAuth } from '../../context/AuthContext'
+import { addRecent } from '../../data/recent'
+import { img } from '../../tmdb'
 import { ChevronLeft } from '../../components/Icons/Icons'
 
 const Player = () => {
@@ -13,6 +17,14 @@ const Player = () => {
   const video = videos.find((v) => v.type === 'Trailer') || videos[0]
 
   const back = () => (window.history.length > 1 ? navigate(-1) : navigate('/'))
+
+  const { user } = useAuth()
+  const poster = img(data?.poster_path)
+  const ready = String(data?.id) === id && Boolean(video && poster)
+
+  useEffect(() => {
+    if (ready) addRecent(user?.email, { to: `/player/${id}`, title: data.title, image: poster })
+  }, [ready, id, user?.email, data?.title, poster])
 
   return (
     <div className='player'>

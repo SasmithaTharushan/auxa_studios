@@ -6,6 +6,7 @@ import { resolveTmdbPath } from '../api/tmdb.js'
 import { AuthProvider } from '../src/context/AuthContext'
 import { ListProvider, useList } from '../src/context/ListContext'
 import StarRating from '../src/components/StarRating/StarRating'
+import { addRecent, loadRecent } from '../src/data/recent'
 
 beforeEach(() => localStorage.clear())
 afterEach(cleanup)
@@ -56,5 +57,15 @@ describe('ratings', () => {
     expect(JSON.parse(localStorage.getItem('auxa_ratings_none'))).toEqual({ 7: 4 })
     await user.click(four)
     expect(JSON.parse(localStorage.getItem('auxa_ratings_none'))).toEqual({})
+  })
+})
+
+describe('Continue watching', () => {
+  it('keeps the newest first without repeats, per account', () => {
+    addRecent('a@x.com', { to: '/free/1', title: 'One' })
+    addRecent('a@x.com', { to: '/free/2', title: 'Two' })
+    addRecent('a@x.com', { to: '/free/1', title: 'One' })
+    expect(loadRecent('a@x.com').map((e) => e.title)).toEqual(['One', 'Two'])
+    expect(loadRecent('b@x.com')).toEqual([])
   })
 })

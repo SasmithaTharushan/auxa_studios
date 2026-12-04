@@ -2,6 +2,7 @@ import './Home.css'
 import NavBar from '../../components/NavBar/Navbar'
 import Hero from '../../components/Hero/Hero'
 import TitleCards from '../../components/TitleCards/TitleCards'
+import RecentRow from '../../components/RecentRow/RecentRow'
 import FreeRow from '../../components/FreeRow/FreeRow'
 import Footer from '../../components/Footer/Footer'
 import { useList } from '../../context/ListContext'
@@ -21,6 +22,7 @@ const Home = () => {
       )}
       <Hero />
       <div className='more-cards'>
+        <RecentRow id='recent' />
         {items.length > 0 && <TitleCards title='My List' movies={items} id='my-list' />}
         <FreeRow id='free' />
         <TitleCards title='Trending This Week' path='/trending/movie/week?language=en-US' id='trending' />

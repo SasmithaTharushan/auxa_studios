@@ -46,3 +46,5 @@
   color: var(--muted);
 }
 @media (max-width: 600px) { .card-skeleton { flex-basis: 200px; } }
+
+button.row-link { background: none; border: 0; color: inherit; cursor: pointer; text-decoration: underline; font: inherit; font-size: 0.8em; padding: 8px; }

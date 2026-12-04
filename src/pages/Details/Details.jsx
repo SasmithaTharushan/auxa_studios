@@ -7,6 +7,7 @@ import TitleCards from '../../components/TitleCards/TitleCards'
 import useTmdb from '../../hooks/useTmdb'
 import { img, year, runtimeText } from '../../tmdb'
 import { useList } from '../../context/ListContext'
+import StarRating from '../../components/StarRating/StarRating'
 import { PlayIcon, PlusIcon, CheckIcon, StarIcon } from '../../components/Icons/Icons'
 
 const Details = () => {
@@ -66,6 +67,7 @@ const Details = () => {
             </div>
             <p className='details-overview'>{m.overview || 'No description available.'}</p>
             {director && <p className='details-crew'><span>Director</span> {director.name}</p>}
+            <StarRating key={m.id} movieId={m.id} />
             <div className='details-btns'>
               <button type='button' className='btn' onClick={() => navigate(`/player/${m.id}`)}><PlayIcon /> Play Trailer</button>
               <button type='button' className='btn btn-ghost' onClick={() => toggle(m)}>

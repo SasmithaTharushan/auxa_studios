@@ -6,13 +6,19 @@ import '../../components/PagedGrid/PagedGrid.css'
 import { useList } from '../../context/ListContext'
 
 const MyList = () => {
-  const { items } = useList()
+  const { items, lastRemoved, undoRemove } = useList()
 
   return (
     <div className='page'>
       <NavBar />
       <main className='page-main'>
         <h1 className='page-title'>My List</h1>
+        {lastRemoved && (
+          <p className='undo-bar' role='status'>
+            Removed “{lastRemoved.title}”.
+            <button type='button' className='btn btn-ghost' onClick={undoRemove}>Undo</button>
+          </p>
+        )}
         {items.length === 0 ? (
           <div className='empty-state'>
             <h2>Your list is empty</h2>

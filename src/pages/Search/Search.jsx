@@ -2,10 +2,12 @@ import { useSearchParams } from 'react-router-dom'
 import NavBar from '../../components/NavBar/Navbar'
 import Footer from '../../components/Footer/Footer'
 import PagedGrid from '../../components/PagedGrid/PagedGrid'
+import useDebounced from '../../hooks/useDebounced'
 
 const Search = () => {
   const [params] = useSearchParams()
-  const q = (params.get('q') || '').trim()
+  // Wait for typing to pause, so one search is sent instead of one per letter.
+  const q = useDebounced((params.get('q') || '').trim())
 
   return (
     <div className='page'>

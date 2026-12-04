@@ -8,3 +8,4 @@
 @media (max-width: 500px) {
   .paged-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
 }
+.undo-bar { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; color: var(--muted); }

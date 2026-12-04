@@ -1,18 +1,21 @@
-// Shared TMDB helper. The read-access token comes from VITE_TMDB_TOKEN
-// (set it in .env locally and in the Vercel project's Environment Variables).
+// Shared TMDB helper. In production, leave VITE_TMDB_TOKEN unset and set TMDB_TOKEN on the
+// server: requests then go through /api/tmdb. For `npm run dev`, put VITE_TMDB_TOKEN in .env.
 const TOKEN = import.meta.env.VITE_TMDB_TOKEN
 
-export const hasToken = Boolean(TOKEN)
+export const hasToken = Boolean(TOKEN) || !import.meta.env.DEV
 
-export const tmdbFetch = (path, signal) =>
-  fetch(`https://api.themoviedb.org/3${path}`, {
-    method: 'GET',
-    signal,
-    headers: { accept: 'application/json', Authorization: `Bearer ${TOKEN}` },
-  }).then((res) => {
+export const tmdbFetch = (path, signal) => {
+  const request = TOKEN
+    ? fetch(`https://api.themoviedb.org/3${path}`, {
+        signal,
+        headers: { accept: 'application/json', Authorization: `Bearer ${TOKEN}` },
+      })
+    : fetch(`/api/tmdb?path=${encodeURIComponent(path)}`, { signal })
+  return request.then((res) => {
     if (!res.ok) throw new Error(`TMDB request failed: ${res.status}`)
     return res.json()
   })
+}
 
 export const img = (path, size = 'w500') =>
   path ? `https://image.tmdb.org/t/p/${size}${path}` : null

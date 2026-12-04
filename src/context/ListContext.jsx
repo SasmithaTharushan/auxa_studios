@@ -17,6 +17,8 @@ export const ListProvider = ({ children }) => {
   const key = `auxa_list_${user?.email || 'none'}`
   const [state, setState] = useState({ key, items: load(key) })
 
+  const [removed, setRemoved] = useState(null)
+
   // Reload when the signed-in user changes
   useEffect(() => {
     setState((s) => (s.key === key ? s : { key, items: load(key) }))
@@ -40,17 +42,33 @@ export const ListProvider = ({ children }) => {
 
   const toggle = useCallback(
     (movie) => {
-      if (items.some((m) => m.id === movie.id)) {
+      const index = items.findIndex((m) => m.id === movie.id)
+      if (index >= 0) {
+        setRemoved({ key, index, movie: items[index] })
         save(items.filter((m) => m.id !== movie.id))
       } else {
         const { id, title, original_title, poster_path, backdrop_path, vote_average, release_date } = movie
         save([{ id, title: title || original_title, poster_path, backdrop_path, vote_average, release_date }, ...items])
       }
     },
-    [items, save]
+    [items, save, key]
   )
 
-  const value = useMemo(() => ({ items, has, toggle }), [items, has, toggle])
+  // Only offer to undo a removal made by the account that is signed in now.
+  const lastRemoved = removed?.key === key && !has(removed.movie.id) ? removed.movie : null
+
+  const undoRemove = useCallback(() => {
+    if (!removed || removed.key !== key) return
+    const next = [...items]
+    next.splice(removed.index, 0, removed.movie)
+    save(next)
+    setRemoved(null)
+  }, [removed, key, items, save])
+
+  const value = useMemo(
+    () => ({ items, has, toggle, lastRemoved, undoRemove }),
+    [items, has, toggle, lastRemoved, undoRemove]
+  )
   return <ListContext.Provider value={value}>{children}</ListContext.Provider>
 }
 

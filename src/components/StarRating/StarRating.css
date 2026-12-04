@@ -1,0 +1,4 @@
+.star-rating { display: flex; align-items: center; gap: 4px; margin-bottom: 16px; color: var(--muted); font-size: 14px; }
+.star-rating span { margin-right: 6px; }
+.star-rating button { background: none; border: 0; padding: 2px; cursor: pointer; color: #5a5a66; display: grid; }
+.star-rating button.on { color: #f5c518; }

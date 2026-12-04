@@ -12,10 +12,14 @@ const SORTS = [
   ['revenue.desc', 'Highest grossing'],
 ]
 
+const THIS_YEAR = new Date().getFullYear()
+const YEARS = Array.from({ length: 60 }, (_, i) => String(THIS_YEAR - i))
+
 const Browse = () => {
   const [params, setParams] = useSearchParams()
   const genre = params.get('genre') || ''
   const sort = params.get('sort') || 'popularity.desc'
+  const releaseYear = YEARS.includes(params.get('year')) ? params.get('year') : ''
   const { data } = useTmdb('/genre/movie/list?language=en')
   const genres = data?.genres || []
 
@@ -26,7 +30,7 @@ const Browse = () => {
   }
 
   const title = genres.find((g) => String(g.id) === genre)?.name || 'All movies'
-  const basePath = `/discover/movie?include_adult=false&language=en-US&sort_by=${sort}&vote_count.gte=${sort === 'popularity.desc' ? 0 : 200}${genre ? `&with_genres=${genre}` : ''}`
+  const basePath = `/discover/movie?include_adult=false&language=en-US&sort_by=${sort}&vote_count.gte=${sort === 'popularity.desc' ? 0 : 200}${genre ? `&with_genres=${genre}` : ''}${releaseYear ? `&primary_release_year=${releaseYear}` : ''}`
 
   return (
     <div className='page'>
@@ -34,6 +38,13 @@ const Browse = () => {
       <main className='page-main'>
         <div className='browse-head'>
           <h1 className='page-title'>{title}</h1>
+          <label className='sort-select'>
+            Year
+            <select value={releaseYear} onChange={(e) => update({ year: e.target.value })}>
+              <option value=''>Any</option>
+              {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
+            </select>
+          </label>
           <label className='sort-select'>
             Sort by
             <select value={sort} onChange={(e) => update({ sort: e.target.value === 'popularity.desc' ? '' : e.target.value })}>
